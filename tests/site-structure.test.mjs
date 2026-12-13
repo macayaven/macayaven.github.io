@@ -130,3 +130,21 @@ test("homepage and notes avoid mobile horizontal overflow patterns", async () =>
     assert.doesNotMatch(src, /body\s*\{[^}]*overflow-x:\s*hidden/, `${rel} should not mask overflow with body overflow-x: hidden`);
   }
 });
+
+test("homepage features PiGuard Studio card and leaves Home lab text unchanged", async () => {
+  const html = await readFile(rootIndex, "utf8");
+
+  assert.match(html, /<h3[^>]*>PiGuard Studio<\/h3>/);
+  for (const url of [
+    "https://huggingface.co/spaces/macayaven/piguard-writeup",
+    "https://huggingface.co/spaces/macayaven/piguard-studio",
+    "https://youtu.be/eed58CRlNv4",
+    "https://github.com/macayaven/halo/tree/work",
+  ]) {
+    assert.ok(html.includes(`href="${url}"`), `homepage should link to ${url}`);
+  }
+  assert.ok(
+    html.includes("A DGX Spark (GB10) serving local models behind llama-swap, with a Raspberry Pi that keeps an eye on it."),
+    "Home lab card text should remain unchanged"
+  );
+});
