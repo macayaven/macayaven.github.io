@@ -138,7 +138,7 @@ test("homepage features PiGuard Studio card and leaves Home lab text unchanged",
   for (const url of [
     "https://huggingface.co/spaces/macayaven/piguard-writeup",
     "https://huggingface.co/spaces/macayaven/piguard-studio",
-    "https://youtu.be/eed58CRlNv4",
+    "https://youtu.be/5pkOUzzBg1I",
     "https://github.com/macayaven/halo/tree/work",
   ]) {
     assert.ok(html.includes(`href="${url}"`), `homepage should link to ${url}`);
