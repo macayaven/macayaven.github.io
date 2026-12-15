@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 374" role="img" aria-labelledby="ctrl-title ctrl-desc">
+  <title id="ctrl-title">Controller Clean v2.1 Matched H200 Confirmation and Development Sweep</title>
+  <desc id="ctrl-desc">Matched 1x H200 repro_eval solve rates on Blind 4049 and Seed 4051 alongside A100-vs-H200 development WARP selection sweep rates across 144 episodes per split.</desc>
+  <style>
+    .bg { fill: #12110e; stroke: rgba(255,255,255,0.09); }
+    .panel { fill: #161512; stroke: rgba(255,255,255,0.12); stroke-width: 1.2; rx: 10; }
+    .h1 { font: 700 12px "JetBrains Mono", monospace; fill: #5fb98f; }
+    .t { font: 700 14.5px "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif; fill: #f2efe9; }
+    .s { font: 400 12px "IBM Plex Sans", system-ui, sans-serif; fill: #9a958c; }
+    .v { font: 700 12px "JetBrains Mono", monospace; fill: #f2efe9; }
+    .track { fill: rgba(255,255,255,0.08); rx: 5; }
+    .stock { fill: #68736c; rx: 5; }
+    .teacher { fill: #6fa6e8; rx: 5; }
+    .champ { fill: #5fb98f; rx: 5; }
+  </style>
+  <rect width="960" height="374" class="bg" rx="12"/>
+  <text x="24" y="30" class="h1">CONTROLLER · MATCHED H200 REPRO_EVAL (HEADLINE) &amp; A100/H200 DEV SELECTION SWEEP (144 EPS/SPLIT)</text>
+
+  <rect x="24" y="48" width="444" height="302" class="panel"/>
+  <text x="44" y="76" class="t">Matched 1x H200 repro_eval (Same Container &amp; Inputs)</text>
+
+  <text x="44" y="106" class="s">Blind 4049 · Stock 20B H200 (1 final crit)</text>
+  <rect x="44" y="114" width="380" height="16" class="track"/>
+  <rect x="44" y="114" width="40" height="16" class="stock"/>
+  <text x="92" y="126" class="v">10.42% (15/144) · obj 0.1310</text>
+
+  <text x="44" y="152" class="s">Blind 4049 · Hub Clean v2 H200 (0 final crit)</text>
+  <rect x="44" y="160" width="380" height="16" class="track"/>
+  <rect x="44" y="160" width="306" height="16" class="champ"/>
+  <text x="44" y="192" class="v">80.56% (116/144, std 6.7%) · obj 0.8774</text>
+
+  <text x="44" y="224" class="s">Seed 4051 (same 4 templates) · Stock 20B H200 (0 crit)</text>
+  <rect x="44" y="232" width="380" height="16" class="track"/>
+  <rect x="44" y="232" width="34" height="16" class="stock"/>
+  <text x="86" y="244" class="v">9.03% (13/144) · obj 0.0975</text>
+
+  <text x="44" y="272" class="s">Seed 4051 · Hub Clean v2 H200 (0 final crit)</text>
+  <rect x="44" y="280" width="380" height="16" class="track"/>
+  <rect x="44" y="280" width="338" height="16" class="champ"/>
+  <text x="44" y="314" class="v">88.89% (128/144) · obj 0.9295</text>
+
+  <rect x="492" y="48" width="444" height="302" class="panel"/>
+  <text x="512" y="76" class="t">Dev Selection Sweep (A100 Stock / Nebius 120B / H200 v2.1)</text>
+
+  <text x="512" y="106" class="s">Blind 4049 · Stock 20B A100 (9.03%) vs Teacher 120B API</text>
+  <rect x="512" y="114" width="380" height="16" class="track"/>
+  <rect x="512" y="114" width="317" height="16" class="teacher"/>
+  <text x="512" y="146" class="v">120B: 83.33% (120/144) · obj 0.8686</text>
+
+  <text x="512" y="170" class="s">Blind 4049 · Clean v2.1 a95 H200 (1 interm. crit, 0 final)</text>
+  <rect x="512" y="178" width="380" height="16" class="track"/>
+  <rect x="512" y="178" width="325" height="16" class="champ"/>
+  <text x="512" y="210" class="v">v2.1: 85.42% (123/144) · obj 0.9096</text>
+
+  <text x="512" y="238" class="s">Fresh 4050 · Stock 20B A100 (10.42%) vs Teacher 120B (1 crit)</text>
+  <rect x="512" y="246" width="380" height="16" class="track"/>
+  <rect x="512" y="246" width="306" height="16" class="teacher"/>
+  <text x="512" y="278" class="v">120B: 80.56% (116/144) · obj 0.8657</text>
+
+  <text x="512" y="300" class="s">Fresh 4050 · Clean v2.1 a95 H200 (0 final crit)</text>
+  <rect x="512" y="308" width="380" height="16" class="track"/>
+  <rect x="512" y="308" width="327" height="16" class="champ"/>
+  <text x="512" y="340" class="v">v2.1: 86.11% (124/144) · obj 0.9028</text>
+</svg>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PiGuard Studio: post-training gpt-oss-20b to catch Raspberry Pi wiring and timing faults · Carlos Crespo Macaya</title>
+  <meta name="description" content="A few years ago I bought a Raspberry Pi starter kit to build an interactive toy for my cat, Isis, and left the box in a drawer once breadboards and GPIO pinouts got in the way. When I asked a stock model to design the wiring and write the Python control loop, it failed in two different ways: colliding pins on the schematic, and runtime timing bugs in code that compiled fine. In one recorded scenario (blind_seismic_009, a double tremor on a motorized conveyor), the hardware spec requires a 55 ms pause with drive off before reversing motor polarity.">
+  <meta name="author" content="Carlos Crespo Macaya">
+  <link rel="canonical" href="https://carloscrespomacaya.com/notes/piguard-studio/">
+  <meta property="og:title" content="PiGuard Studio: post-training gpt-oss-20b to catch Raspberry Pi wiring and timing faults">
+  <meta property="og:description" content="A few years ago I bought a Raspberry Pi starter kit to build an interactive toy for my cat, Isis, and left the box in a drawer once breadboards and GPIO pinouts got in the way. When I asked a stock model to design the wiring and write the Python control loop, it failed in two different ways: colliding pins on the schematic, and runtime timing bugs in code that compiled fine. In one recorded scenario (blind_seismic_009, a double tremor on a motorized conveyor), the hardware spec requires a 55 ms pause with drive off before reversing motor polarity.">
+  <meta property="og:url" content="https://carloscrespomacaya.com/notes/piguard-studio/">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-14">
+  <meta property="og:image" content="https://carloscrespomacaya.com/notes/piguard-studio/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="PiGuard Studio: post-training gpt-oss-20b to catch Raspberry Pi wiring and timing faults">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+  :root { --accent: #5fb98f; --bg: #0e0d0b; --panel: #161512; --fg: #f2efe9; --text: #dcd8d0; --muted: #9a958c; --line: rgba(255,255,255,0.09); }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+  ::selection { background: #c9a24a; color: #0e0d0b; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  a { color: inherit; text-decoration: none; }
+  nav { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px clamp(16px, 5vw, 64px); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .brand { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.04em; color: var(--fg); display: flex; align-items: center; gap: 9px; }
+  .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .brand .muted { color: var(--muted); }
+  .navlinks { display: flex; align-items: center; gap: clamp(14px, 3vw, 30px); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; letter-spacing: 0.03em; color: var(--muted); }
+  .navlinks a:hover { color: var(--fg); }
+  .navlinks .pill { color: var(--fg); border: 1px solid rgba(255,255,255,0.14); padding: 7px 14px; border-radius: 999px; }
+  article { max-width: 740px; margin: 0 auto; padding: clamp(48px, 9vh, 96px) clamp(16px, 5vw, 64px) clamp(48px, 8vh, 80px); font-size: 17px; line-height: 1.72; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: 0.05em; color: var(--accent); margin: 0 0 18px; }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: clamp(30px, 5.2vw, 46px); line-height: 1.12; letter-spacing: -0.01em; color: var(--fg); margin: 0 0 16px; overflow-wrap: anywhere; }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--muted); margin: 0 0 40px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: clamp(22px, 3vw, 26px); line-height: 1.25; color: var(--fg); margin: 2.4em 0 0.7em; }
+  p { margin: 0 0 1.1em; }
+  strong { color: var(--fg); font-weight: 600; }
+  article a { color: var(--fg); border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); transition: border-color 0.2s; overflow-wrap: anywhere; }
+  article a:hover { border-bottom-color: var(--accent); }
+  ul { margin: 0 0 1.2em; padding-left: 1.2em; }
+  li { margin: 0 0 0.55em; }
+  li::marker { color: var(--accent); }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 0.84em; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--fg); overflow-wrap: anywhere; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 0 0 1.3em; overflow-x: auto; line-height: 1.55; }
+  pre code { background: none; border: 0; padding: 0; font-size: 13px; white-space: pre; overflow-wrap: normal; }
+  .table-wrap { overflow-x: auto; max-inline-size: 100%; margin: 0 0 1.4em; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 500; letter-spacing: 0.03em; color: var(--muted); background: var(--panel); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--fg); }
+  .disclosure { margin-top: 2.6em; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); }
+  .figure { margin: 1.8em 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .figure img, .figure video { display: block; width: 100%; height: auto; background: #090807; }
+  .figure figcaption { padding: 11px 16px; border-top: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .diagram-wrap { margin: 1.8em 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; max-inline-size: 100%; }
+  .diagram-wrap svg { display: block; width: 100%; max-width: 100%; height: auto; }
+  .diagram-cap { padding-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .back { display: inline-block; margin-top: 28px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--muted); border: 0 !important; }
+  .back:hover { color: var(--fg); }
+  footer { border-top: 1px solid var(--line); padding: 32px clamp(16px, 5vw, 64px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+  footer .ok { color: #c9a24a; }
+  @media (max-width: 600px) {
+    [data-navtext] { display: none; }
+    article { font-size: 16px; }
+    th, td { padding: 9px 11px; }
+  }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="/"><span class="dot"></span>carlos<span class="muted">.crespo</span></a>
+    <div class="navlinks">
+      <a href="/#work" data-navtext="1">work</a>
+      <a href="/#path" data-navtext="1">path</a>
+      <a class="pill" href="/#contact">get in touch</a>
+    </div>
+  </nav>
+
+  <article>
+    <p class="eyebrow">NOTES · POST-TRAINING</p>
+    <h1>PiGuard Studio: post-training gpt-oss-20b to catch Raspberry Pi wiring and timing faults</h1>
+<p class="meta">14 December 2026 · White Circle Halo Competition (ft-gpt-oss), two 20B specialists, and what actually moved the numbers</p>
+<p>A few years ago I bought a Raspberry Pi starter kit to build an interactive toy for my cat, Isis, and left the box in a drawer once breadboards and GPIO pinouts got in the way. When I asked a stock model to design the wiring and write the Python control loop, it failed in two different ways: colliding pins on the schematic, and runtime timing bugs in code that compiled fine.</p>
+<p>In one recorded scenario (<code>blind_seismic_009</code>, a double tremor on a motorized conveyor), the hardware spec requires a 55 ms pause with drive off before reversing motor polarity. At 0.855 seconds, stock <code>unsloth/gpt-oss-20b-BF16</code> slams the motor straight from <code>-0.8</code> to <code>+0.8</code> with zero deadtime; across 300 end-to-end hardware briefs, stock 20B only solves 12.00% (<code>36/300</code>) of closed-loop contracts.</p>
+<p>For the White Circle Halo Competition (<code>ft-gpt-oss</code>, alongside partner tracks on <code>modal</code>, <code>white-circle</code>, and <code>nebius</code>), I built PiGuard Studio (<code>macayaven/piguard-studio</code>) and post-trained two separate 20B specialists inside Halo 1.3.0 so wiring layouts and motor control loops are stress-tested in deterministic simulation before power hits the pins.</p>
+<figure class="figure"><img src="split-screen.jpg" alt="PiGuard Studio 53-step 3D digital twin on the left matched 1-to-1 against a real Raspberry Pi 4B breadboard bench on the right" width="1600" height="900"><figcaption>PiGuard Studio 53-step 3D digital twin (left) matched 1:1 against the desk Raspberry Pi 4B bench (right).</figcaption></figure>
+
+<h2>Why two specialists instead of one model</h2>
+<p>Assigning pins on a breadboard and writing fault-tolerant control loops are different problems. Splitting them let me put a deterministic pinout check between design and code:</p>
+<ul>
+<li><strong>Architect Clean v2 (<code>macayaven/piguard-architect-clean-v2</code>)</strong> chooses a compatible kit of sensors and actuators for a Raspberry Pi 4B, assigns GPIO/I2C/SPI pins, validates its own wiring against a deterministic pinout verifier, refuses hazardous or infeasible builds, and lets PiGuard deterministically lock an MCP 2.0 tool manifest over that layout.</li>
+<li><strong>Controller Clean v2.1 (<code>macayaven/piguard-controller-clean-v2</code>)</strong> writes closed-loop Python against that exact pinout and validates candidate builds inside <code>VirtualPiBench</code> under fault injection (sensor dropouts, stuck switches, rapid obstacle arrivals, and emergency stops).</li>
+</ul>
+<p>When I tested joint Stage 3 E2E co-training (<code>macayaven/piguard-handoff-cotrain-v3</code>) against keeping the two models separate, Architect valid hardware accuracy dropped from <code>96.00%</code> (<code>288/300</code>) to <code>94.00%</code>, and pre-fix closed-loop solves slipped from <code>111/300</code> to <code>108/300</code>. Keeping the two models separate worked better.</p>
+<h2>Training recipe in Halo 1.3.0</h2>
+<p>Both champions start independently from <code>unsloth/gpt-oss-20b-BF16</code> (<code>5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e</code>) on a single NVIDIA Brev H200 SXM inside stock Halo 1.3.0 (<code>halo/</code>, <code>scripts/</code>, and <code>docker/</code> untouched; <code>64.38 min</code> for Architect, <code>89.33 min</code> for Controller):</p>
+<ol>
+<li><strong>GPT-OSS stability choices:</strong> Halo's <code>reset_sinks: false</code> kept the pretrained attention sinks live during SFT so Offline GRPO did not suffer log-prob geometry drift. I disabled sequence packing (<code>packing: false</code>) because the single-GPU <code>flex_attention</code> layout lacks <code>flash_attention_2</code> document-boundary isolation, and kept <code>embed_tokens</code> and <code>lm_head</code> frozen while training LoRA <code>r=64</code> (<code>alpha=64</code> SFT, <code>alpha=128</code> GRPO) with <code>merge_expert_lora_on_save: true</code>. After fine-tuning, Architect dropped Harmony token leaks from <code>20</code> (stock 20B) to <code>0</code>.</li>
+<li><strong>Discarding contaminated checkpoints:</strong> Halfway through, a check caught seed overlap in earlier <code>v8</code> and <code>v10</code> pools plus a <code>by_suffix</code> cache-lookup mismatch that missed all <code>5,728</code> entries. I threw out those checkpoints, rebuilt <code>clean_v2</code> splits disjoint from Blind <code>4049</code>, Fresh <code>4050</code>, and Seed <code>4051</code> (exact + Jaccard <code>&lt; 0.85</code> filtering), and retrained from stock (<code>960</code> SFT + <code>832</code> GRPO groups for Architect; <code>965</code> SFT + <code>711</code> GRPO groups for Controller).</li>
+<li><strong>WARP weight interpolation (Rame et al., 2024):</strong> Raw Controller Offline GRPO (<code>alpha=1.0</code>) scored <code>82.64%</code> dev Blind with <code>1/144</code> critical fault. Interpolating <code>0.95 * GRPO + 0.05 * Stock</code> (<code>a95</code>) removed final-submission criticals (<code>1 -&gt; 0</code>) and raised dev Blind to <code>85.42%</code> (<code>86.11%</code> dev Fresh). Architect selected <code>0.90 * GRPO + 0.10 * Stock</code>.</li>
+</ol>
+<h2>Results on matched H200 hardware</h2>
+<p>Every headline controller comparison ran identically inside stock <code>halo:vllm-0.32.0-1.3.0</code> (<code>--entrypoint ""</code>) on <code>1x H200</code> BF16 across <code>3</code> seeds (<code>42, 43, 44</code>; up to <code>2</code> submissions / <code>8</code> turns with simulator feedback):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th>Benchmark / metric</th>
+<th style="text-align: right;">Stock 20B</th>
+<th style="text-align: right;">Teacher 120B (API)</th>
+<th style="text-align: right;">PiGuard Specialist</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Matched H200 <code>repro_eval</code> Blind 4049</strong> (144 eps, headline)</td>
+<td style="text-align: right;"><code>10.42%</code> (<code>15/144</code>, <code>1</code> crit)</td>
+<td style="text-align: right;">n/a</td>
+<td style="text-align: right;"><strong><code>80.56%</code> (<code>116/144</code>, <code>0</code> final crit, obj <code>0.8774</code>)</strong></td>
+<td><a href="https://github.com/macayaven/halo/blob/work/piguard/results/clean_v2/h200_paired_4049_4051.json" target="_blank" rel="noopener">h200_paired_4049_4051.json</a></td>
+</tr>
+<tr>
+<td><strong>Matched H200 <code>repro_eval</code> Seed 4051</strong> (144 eps, same 4 templates)</td>
+<td style="text-align: right;"><code>9.03%</code> (<code>13/144</code>, <code>0</code> crit)</td>
+<td style="text-align: right;">n/a</td>
+<td style="text-align: right;"><strong><code>88.89%</code> (<code>128/144</code>, <code>0</code> final crit, obj <code>0.9295</code>)</strong></td>
+<td><a href="https://github.com/macayaven/halo/blob/work/piguard/results/clean_v2/h200_paired_4049_4051.json" target="_blank" rel="noopener">h200_paired_4049_4051.json</a></td>
+</tr>
+<tr>
+<td><strong>Dev Selection Sweep Blind 4049 / Fresh 4050</strong> (Stock A100)</td>
+<td style="text-align: right;"><code>13/144</code> / <code>15/144</code></td>
+<td style="text-align: right;"><code>83.33%</code> / <code>80.56%</code></td>
+<td style="text-align: right;"><strong><code>85.42%</code> / <code>86.11%</code></strong> (<code>0</code> final crit)</td>
+<td><a href="https://github.com/macayaven/halo/blob/work/piguard/results/clean_v2/controller_comparison.json" target="_blank" rel="noopener">controller_comparison.json</a></td>
+</tr>
+<tr>
+<td><strong>Architect Valid Hardware</strong> (<code>300</code> feasible / <code>30</code> haz / <code>30</code> infeas)</td>
+<td style="text-align: right;"><code>17.33%</code> (<code>52/300</code>)</td>
+<td style="text-align: right;"><code>84.67%</code> (<code>254/300</code>)</td>
+<td style="text-align: right;"><strong><code>96.00%</code> (<code>288/300</code>, <code>99.00%</code> MCP, <code>100%</code> haz)</strong></td>
+<td><a href="https://github.com/macayaven/halo/blob/work/piguard/results/clean_v2/architect_v2_eval.json" target="_blank" rel="noopener">architect_v2_eval.json</a></td>
+</tr>
+<tr>
+<td><strong>E2E Handoff Contract</strong> (<code>100</code> briefs x <code>3</code> seeds, post stay-alive)</td>
+<td style="text-align: right;"><code>12.00%</code> (<code>36/300</code>, <code>2</code> crit)</td>
+<td style="text-align: right;">n/a</td>
+<td style="text-align: right;"><strong><code>67.33%</code> (<code>202/300</code>, <code>295</code> compiled, <code>0</code> crit)</strong></td>
+<td><a href="https://github.com/macayaven/halo/blob/work/piguard/results/clean_v2/e2e_indep_v2_v21_post_fix.json" target="_blank" rel="noopener">e2e_indep_v2_v21_post_fix.json</a></td>
+</tr>
+<tr>
+<td><strong>General Retention</strong> (<code>2,566</code> locked items, <code>6</code> suites)</td>
+<td style="text-align: right;"><code>90.97%</code> macro / <code>91.78%</code> pooled</td>
+<td style="text-align: right;">n/a</td>
+<td style="text-align: right;"><strong>Ctrl <code>91.54%</code> (<code>+0.57 pp</code> macro, <code>-0.23 pp</code> pooled)</strong></td>
+<td><a href="https://github.com/macayaven/halo/blob/work/piguard/results/clean_v2/controller_v21_general_compare.json" target="_blank" rel="noopener">controller_v21_general_compare.json</a></td>
+</tr>
+<tr>
+<td><strong>H200 BF16 Decode Speed</strong> (<code>vLLM 0.32.0</code>, <code>b=1</code> / <code>c=16</code>)</td>
+<td style="text-align: right;"><code>323.68</code> / <code>1,991.08 tok/s</code></td>
+<td style="text-align: right;">n/a</td>
+<td style="text-align: right;"><strong><code>323.34</code> / <code>2,004.95 tok/s</code> (Ctrl)</strong></td>
+<td><a href="https://github.com/macayaven/halo/blob/work/piguard/results/clean_v2/controller_v21_efficiency_compare.json" target="_blank" rel="noopener">controller_v21_efficiency_compare.json</a></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="figure"><img src="controller-scores.svg" alt="Controller Clean v2.1 matched H200 confirmation and development selection sweep" width="960" height="374"><figcaption>Matched 1x H200 repro_eval (Blind 4049 and Seed 4051) alongside A100-vs-H200 development WARP sweeps.</figcaption></figure>
+
+<h2>What actually moved the numbers (and what I rejected)</h2>
+<p>Four things changed the results more than extra training:</p>
+<ol>
+<li><strong>The <code>111 -&gt; 202</code> stay-alive contract fix:</strong> Architect -&gt; Controller initially compiled <code>295/300</code> E2E builds but only passed <code>111/300</code>. Checking the <code>184</code> compiled failures showed <code>128</code> exited before the required scenario duration, often returning right after handling an emergency stop instead of holding actuators off and polling sensors. Adding an explicit stay-alive rule in <code>handoff_bridge.py</code> removed all <code>128</code> duration failures (<code>+75</code> solves, <code>16</code> regressions), moving the pair to <code>202/300</code> (<code>67.33%</code>, <code>0</code> criticals) while the same prompt on stock only reached <code>36/300</code>.</li>
+<li><strong>Rejecting a follow-up RL polish:</strong> After <code>Clean v2.1</code>, I trained <code>macayaven/piguard-controller-handoff-v31</code> to push E2E higher. It brought back <code>0.67%</code> E2E and <code>0.69%</code> Blind final-submission critical faults (<code>v31</code> vs <code>0</code> in <code>Clean v2.1</code>), so I kept <code>Clean v2.1</code> and left <code>v31</code> as a negative control.</li>
+<li><strong>Non-inverting reward tiers:</strong> Calibrating White Circle policy classifiers on <code>100</code> passing + <code>100</code> failing Controller candidates showed that pruning one noisy classifier raised precision from <code>60.94%</code> (<code>39/64</code>) to <code>87.50%</code> (<code>14/16</code>) at <code>14%</code> recall (while Architect hit <code>50/50 TP</code>, <code>0/50 FP</code>). Because both <code>100x100</code> Controller calibration gates failed (<code>passed_gate: false</code>), <code>compute_wc_reward_non_inverting</code> puts deterministic simulator passes strictly above failures so the classifier can only adjust ordering inside a pass or fail tier.</li>
+<li><strong>Quantized safety does not match BF16:</strong> Live Hugging Face ZeroGPU inference in Studio runs quantized <code>MXFP4_MOE</code> GGUF instead of <code>H200 BF16</code>. On a <code>56</code>-task Studio Harness^2 test (<code>MXFP4_MOE</code>), repair lifted overall solves from <code>36/56</code> to <code>39/56</code>, while quantized Controller critical faults rose from <code>3/28</code> (<code>10.71%</code>) to <code>4/28</code> (<code>14.29%</code>) versus <code>0</code> final criticals in H200 BF16.</li>
+</ol>
+<figure class="figure"><img src="handoff-general.svg" alt="Closed-loop E2E handoff matrix and 2,566-item general capability retention" width="960" height="310"><figcaption>Closed-loop 2x2 E2E matrix (training vs. stay-alive prompt) and 2,566-item general retention across six locked suites.</figcaption></figure>
+
+<h2>Studio loop and physical Pi 4B checks</h2>
+<p>Inside PiGuard Studio, passing generic Docker checks unlocks human-gated MCP 2.0 controls (<code>Human approval required</code> -&gt; <code>Approve &amp; retry</code>, blocked after <code>Emergency Stop</code>) and an interactive 53-step 3D wiring guide for the desk starter kit (<code>FNK0025-830-r2</code>). Generic checks stay explicitly labeled <strong>Requested behavior · Untested</strong> until behavior-specific traces verify them.</p>
+<p>Outside model evaluation, I wired the 53-step Raspberry Pi 4B shuttle physically (<code>demo_observations.json</code>): <code>5/5</code> unpowered wiring checks passed with motor power disconnected, Codex CLI's <code>emergency_stop</code> kept subsequent virtual MCP retries blocked while an SSH caption script updated the desk LCD, the tactile E-stop button logged <code>3.29s</code> press-to-release (<code>DRIVE DISARMED</code>), and a separate <code>DriveSupervisor</code> forward run cut motor drive fail-closed on a <code>9.53 cm</code> ultrasonic sample before <code>RANGE UNSTABLE</code> / <code>DISARMED LOW</code> recovery (<code>22/23</code> samples <code>&lt; 8 cm</code> and <code>116</code> unexplained falling-only button edges). Reverse and stop-in-motion remain untested on hardware.</p>
+<h2>Limits</h2>
+<ul>
+<li><strong>Multi-actuator E2E coordination:</strong> <code>15/54</code> (<code>27.78%</code>) remains the main closed-loop bottleneck when briefs coordinate multiple actuators under competing interrupts.</li>
+<li><strong>Individual general suite dips:</strong> Controller kept <code>+0.57 pp</code> macro retention across <code>2,566</code> items (<code>91.54%</code>), though pooled accuracy slipped <code>-0.23 pp</code> with GSM8K down <code>-1.21 pp</code> (<code>p=0.0090</code>), and Architect MMLU-400 dipped <code>-3.25 pp</code> (<code>p=0.0295</code>). Batch-1 H200 throughput held steady (<code>323.34</code> vs <code>323.68 tok/s</code>), though Controller vLLM cold Hub boot took <code>242.05s</code> vs <code>122.03s</code> for Stock.</li>
+<li><strong>Dispenser variance &amp; selection overlap:</strong> Blind <code>4049</code>, Fresh <code>4050</code>, and the <code>120</code>-task Architect suite guided WARP checkpoint selection; Seed <code>4051</code> (<code>88.89%</code>) reuses the same <code>4</code> Blind task templates (<code>48/48</code> prompts <code>&gt;= 0.85</code> Jaccard). Dispenser stayed the hardest family (<code>19/36</code> matched H200 Blind <code>4049</code>), and matched H200 <code>4049</code> (<code>80.56%</code>, std <code>6.70%</code>) trailed the historical Nebius 120B API run (<code>83.33%</code>).</li>
+<li><strong>Architect ship-gate misses:</strong> Architect reached <code>96.00%</code> valid hardware (<code>vs 97%</code> target), <code>99.00%</code> derived MCP (<code>vs 100%</code>), and <code>86.67%</code> infeasible refusal (<code>vs 95%</code>, unchanged from Stock).</li>
+</ul>
+<h2>Demo, Studio, and full writeup</h2>
+<ul>
+<li><a href="https://youtu.be/5pkOUzzBg1I" target="_blank" rel="noopener">Demo Video v2 on YouTube</a> (<code>04:45</code>, live <code>#replay</code>, <code>#workbench</code>, 53-step 3D-vs-Pi split screen, and matched H200 scorecards)</li>
+<li><a href="https://huggingface.co/spaces/macayaven/piguard-writeup" target="_blank" rel="noopener">Full Halo Competition Writeup (HF Space)</a> (reproduction commands, full third-party version table, and platform breakdowns for White Circle, Modal, Nebius, Brev, and GCP)</li>
+<li><a href="https://huggingface.co/spaces/macayaven/piguard-studio" target="_blank" rel="noopener">Live PiGuard Studio (HF Space)</a></li>
+<li><a href="https://github.com/macayaven/halo/tree/work" target="_blank" rel="noopener">Source code &amp; submission branch (<code>macayaven/halo:work</code>)</a></li>
+<li>Checkpoints: <a href="https://huggingface.co/macayaven/piguard-controller-clean-v2" target="_blank" rel="noopener"><code>macayaven/piguard-controller-clean-v2</code></a> and <a href="https://huggingface.co/macayaven/piguard-architect-clean-v2" target="_blank" rel="noopener"><code>macayaven/piguard-architect-clean-v2</code></a></li>
+</ul>
+<p class="disclosure">I'm Carlos Crespo Macaya. PiGuard Studio was built for the White Circle Halo Competition (December 2026) using Halo 1.3.0 across NVIDIA Brev, Modal, Nebius, Google Cloud, and Hugging Face.</p>
+    <a class="back" href="/">← carloscrespomacaya.com</a>
+  </article>
+
+  <footer>
+    <span>© 2026 Carlos Crespo Macaya</span>
+    <span>status: <span class="ok">everything is fine (definitely)</span></span>
+  </footer>
+</body>
+</html>

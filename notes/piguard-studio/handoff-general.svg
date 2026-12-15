@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 310" role="img" aria-labelledby="e2e-title e2e-desc">
+  <title id="e2e-title">Closed-Loop E2E Contract 2x2 Comparison and General Capability Retention</title>
+  <desc id="e2e-desc">2x2 end-to-end prompt-vs-training matrix across 300 episodes and 2,566-item macro and pooled general capability retention.</desc>
+  <style>
+    .bg { fill: #12110e; stroke: rgba(255,255,255,0.09); }
+    .panel { fill: #161512; stroke: rgba(255,255,255,0.12); stroke-width: 1.2; rx: 10; }
+    .h1 { font: 700 12px "JetBrains Mono", monospace; fill: #5fb98f; }
+    .t { font: 700 14.5px "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif; fill: #f2efe9; }
+    .s { font: 400 11.5px "IBM Plex Sans", system-ui, sans-serif; fill: #9a958c; }
+    .v { font: 700 11.5px "JetBrains Mono", monospace; fill: #f2efe9; }
+    .track { fill: rgba(255,255,255,0.08); rx: 4; }
+    .stock { fill: #68736c; rx: 4; }
+    .mid { fill: #c9a24a; rx: 4; }
+    .champ { fill: #5fb98f; rx: 4; }
+  </style>
+  <rect width="960" height="310" class="bg" rx="12"/>
+  <text x="24" y="30" class="h1">CLOSED-LOOP E2E CONTRACT MATRIX (300 EPS) &amp; 2,566-ITEM GENERAL RETENTION (CONC 16 vs 24)</text>
+
+  <rect x="24" y="48" width="444" height="238" class="panel"/>
+  <text x="44" y="76" class="t">E2E Handoff Contracts (2x2: Training vs Stay-Alive Prompt)</text>
+
+  <text x="44" y="106" class="s">Stock -&gt; Stock (Original prompt · 0 crit)</text>
+  <rect x="44" y="114" width="380" height="14" class="track"/>
+  <rect x="44" y="114" width="15" height="14" class="stock"/>
+  <text x="68" y="125" class="v">4.0% (12/300)</text>
+
+  <text x="44" y="148" class="s">Stock -&gt; Stock (+ Stay-alive prompt · 44 compiled, 2 crit)</text>
+  <rect x="44" y="156" width="380" height="14" class="track"/>
+  <rect x="44" y="156" width="46" height="14" class="stock"/>
+  <text x="98" y="167" class="v">12.0% (36/300 · 81.8% of compiled)</text>
+
+  <text x="44" y="190" class="s">PiGuard Pair (Original prompt · 128 duration exits, 0 crit)</text>
+  <rect x="44" y="198" width="380" height="14" class="track"/>
+  <rect x="44" y="198" width="141" height="14" class="mid"/>
+  <text x="193" y="209" class="v">37.0% (111/300)</text>
+
+  <text x="44" y="232" class="s">PiGuard Pair (+ Stay-alive prompt · 295 compiled, 0 crit, 16 regr)</text>
+  <rect x="44" y="240" width="380" height="14" class="track"/>
+  <rect x="44" y="240" width="256" height="14" class="champ"/>
+  <text x="306" y="251" class="v">67.3% (202/300)</text>
+  <text x="44" y="274" class="s">Multi-actuator hardest: 15/54 (27.8%)</text>
+
+  <rect x="492" y="48" width="444" height="238" class="panel"/>
+  <text x="512" y="76" class="t">General Retention (2,566 items) &amp; H200 Speed</text>
+
+  <text x="512" y="108" class="s">Stock 20B (323.68 tok/s b=1 · 122.0s boot)</text>
+  <rect x="512" y="116" width="380" height="14" class="track"/>
+  <rect x="512" y="116" width="346" height="14" class="stock"/>
+  <text x="512" y="144" class="v">90.97% macro · 91.78% pooled · 1,991 tok/s c=16</text>
+
+  <text x="512" y="168" class="s">Controller Clean v2.1 (323.34 tok/s b=1 · 242.1s boot)</text>
+  <rect x="512" y="176" width="380" height="14" class="track"/>
+  <rect x="512" y="176" width="348" height="14" class="champ"/>
+  <text x="512" y="204" class="v">91.54% (+0.57 macro) · -0.23 pp pooled · GSM8K -1.21 pp</text>
+
+  <text x="512" y="228" class="s">Architect Clean v2 (323.18 tok/s b=1 · 94.0s boot)</text>
+  <rect x="512" y="236" width="380" height="14" class="track"/>
+  <rect x="512" y="236" width="343" height="14" class="mid"/>
+  <text x="512" y="264" class="v">90.25% (-0.72 macro) · -0.70 pp pooled · MMLU -3.25 pp</text>
+</svg>
